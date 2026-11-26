@@ -59,6 +59,12 @@ or from itself, and finishing one step schedules the next.
   (at most `self_orders_daily_max` a day). Syn can give an order by speaking in
   the channel: only weight-1.0 messages can create one.
 
+## Conversation memory
+
+Ruu looks up a returning speaker by Discord account ID. A question about an earlier conversation can bring that speaker’s own messages and directly linked replies back into view. A question about who has spoken in the home channel uses verified display names. Someone’s presence in the channel establishes that Ruu has heard them there.
+
+On work questions, the reply can draw on the current order, its recorded reason and the orders it continued. A reply to a previous work post can refer back to that order after the scheduler has moved on. On local benchmark questions, the host supplies the public task definition, the comparison scores for that version and when Ruu first reached its personal best.
+
 ## Hands
 
 An order with no documents is a build order. On each build step the model
