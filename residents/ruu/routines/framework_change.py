@@ -15,7 +15,7 @@ import tempfile
 
 
 SURFACES = {
-    "ruuf": ("README.md", "launcher/README.md", "launcher/ruufd.py"),
+    "ruuf": ("README.md", "launcher/README.md", "launcher/ruufd.py", "kit/turn.py"),
     "scru": ("residents/ruu/ruu-lab/library_src/atlas.md", "residents/ruu/ruu-lab/library_src/openrsi-brief.md",
              "residents/ruu/plugins/discord/voice/idle/variation.py"),
     "rcc": ("README.md", "PROVIDERS.md", "rcc"),
