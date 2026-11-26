@@ -1,0 +1,33 @@
+[Unit]
+Description=@NAME@ soft machine: continuous lab runner for @CHANNEL@
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=10min
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=@ID@-resident
+Group=@ID@-resident
+StateDirectory=@ID@-resident
+Environment=RUUF_PLACE_STATE=/var/lib/@ID@-resident
+Environment=RUUF_PLACE_HANDS_SOCKET=/run/@ID@-hands.sock
+EnvironmentFile=-/etc/ruuf/@ID@.env
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=@MACHINE@
+ExecStart=@PYTHON@ @MACHINE@/soft_machine.py --seed @SEED@ --config /etc/ruuf/@ID@.json --daemon
+Restart=on-failure
+RestartSec=15
+SyslogIdentifier=@ID@-soft-machine
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=768M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

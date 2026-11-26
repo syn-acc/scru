@@ -1,0 +1,129 @@
+diff --git a/plugins/platforms/discord/adapter.py b/plugins/platforms/discord/adapter.py
+index 2b4ad1f..4f85303 100644
+--- a/plugins/platforms/discord/adapter.py
++++ b/plugins/platforms/discord/adapter.py
+@@ -194,6 +194,7 @@ except ImportError:
+     from ffmpeg_utils import resolve_ffmpeg_executable
+ 
+ from gateway.config import Platform, PlatformConfig
++from gateway.resident_home import ResidentHome
+ 
+ from gateway.platforms.helpers import (
+     MessageDeduplicator,
+@@ -1153,6 +1154,7 @@ class DiscordAdapter(BasePlatformAdapter):
+ 
+     def __init__(self, config: PlatformConfig):
+         super().__init__(config, Platform.DISCORD)
++        self._resident_home = ResidentHome.from_instance(os.environ.get("RUUF_PLACE_CONFIG"))
+         self._client: Optional[commands.Bot] = None
+         self._ready_event = asyncio.Event()
+         self._allowed_user_ids: set = set()  # For button approval authorization
+@@ -1564,6 +1566,42 @@ class DiscordAdapter(BasePlatformAdapter):
+             self._release_platform_lock()
+             return False
+ 
++    def _resident_owns_event(self, event, channel=None) -> Optional[bool]:
++        """None means the resident guild was identified but the channel was incomplete."""
++        home = getattr(self, "_resident_home", None)
++        guild_id = getattr(event, "guild_id", None) or getattr(getattr(event, "guild", None), "id", None)
++        if home is None or guild_id is None or str(guild_id) != home.guild_id:
++            return False
++        channel = channel if channel is not None else getattr(event, "channel", None)
++        channel_id = getattr(event, "channel_id", None) or getattr(channel, "id", None)
++        if home.owns(channel_id, None, guild_id):
++            return True
++        kind = getattr(channel, "type", None)
++        if isinstance(channel, discord.Thread) or getattr(kind, "value", kind) in (10, 11, 12):
++            parent_id = self._get_parent_channel_id(channel)
++            return home.owns(channel_id, parent_id, guild_id) if parent_id else None
++        return False if kind is not None else None
++
++    async def _resolve_resident_event(self, event):
++        """Resolve missing thread metadata only when it can change which agent handles the event."""
++        channel = getattr(event, "channel", None)
++        if self._resident_owns_event(event, channel) is not None:
++            return channel
++        channel_id = getattr(event, "channel_id", None) or getattr(channel, "id", None)
++        if channel_id is not None and self._client is not None:
++            cached = self._client.get_channel(int(channel_id))
++            if cached is not None and self._resident_owns_event(event, cached) is not None:
++                return cached
++            try:
++                return await self._client.fetch_channel(int(channel_id))
++            except discord.HTTPException:
++                pass
++        return channel
++
++    async def _resident_handles_message(self, message):
++        channel = await self._resolve_resident_event(message)
++        return self._resident_owns_event(message, channel) is not False
++
+     def _discord_message_admission(
+         self,
+         message: Any,
+@@ -1640,6 +1678,8 @@ class DiscordAdapter(BasePlatformAdapter):
+ 
+     async def _dispatch_discord_message(self, message: Any) -> bool:
+         """Apply Discord ingress policy and dispatch one live event."""
++        if await self._resident_handles_message(message):
++            return False
+         if not self._ready_event.is_set():
+             try:
+                 await asyncio.wait_for(self._ready_event.wait(), timeout=30.0)
+@@ -2446,6 +2486,8 @@ class DiscordAdapter(BasePlatformAdapter):
+ 
+     async def _dispatch_recovered_message(self, message: Any) -> bool:
+         """Run one recovered message through the live Discord ingress gates."""
++        if await self._resident_handles_message(message):
++            return False
+         if not isinstance(message.channel, discord.DMChannel):
+             parent_id = self._get_parent_channel_id(message.channel)
+             channel_keys = self._discord_channel_keys(message, parent_id)
+@@ -5033,7 +5075,7 @@ class DiscordAdapter(BasePlatformAdapter):
+     # resolved channel ids into ``_is_allowed_user`` after the channel gate.
+ 
+     def _evaluate_slash_authorization(
+-        self, interaction: "discord.Interaction",
++        self, interaction: "discord.Interaction", *, resolved_channel=None,
+     ) -> Tuple[bool, Optional[str]]:
+         """Evaluate slash authorization without producing any response.
+ 
+@@ -5054,7 +5096,9 @@ class DiscordAdapter(BasePlatformAdapter):
+         raise ``AttributeError`` in the user check below, surfacing as
+         an opaque interaction failure rather than a clean rejection.
+         """
+-        chan_obj = getattr(interaction, "channel", None)
++        chan_obj = resolved_channel if resolved_channel is not None else getattr(interaction, "channel", None)
++        if self._resident_owns_event(interaction, chan_obj) is not False:
++            return False, "resident channel routing"
+         in_dm = isinstance(chan_obj, discord.DMChannel) if chan_obj is not None else False
+ 
+         channel_ids: set = set()
+@@ -5147,9 +5191,16 @@ class DiscordAdapter(BasePlatformAdapter):
+         alert — the caller must stop on False (the interaction has already
+         been responded to).
+         """
+-        allowed, reason = self._evaluate_slash_authorization(interaction)
++        channel = await self._resolve_resident_event(interaction)
++        allowed, reason = self._evaluate_slash_authorization(interaction, resolved_channel=channel)
+         if allowed:
+             return True
++        if reason == "resident channel routing":
++            # Acknowledge the interaction without posting a reply or raising an authorization alert.
++            with suppress(discord.HTTPException):
++                await interaction.response.defer(ephemeral=True)
++                await interaction.delete_original_response()
++            return False
+         return await self._reject_slash(
+             interaction, command_text, reason=reason or "unauthorized",
+         )
+@@ -6183,7 +6234,8 @@ class DiscordAdapter(BasePlatformAdapter):
+                 since process start shows up on the very next keystroke.
+                 """
+                 try:
+-                    allowed, _reason = self._evaluate_slash_authorization(interaction)
++                    channel = await self._resolve_resident_event(interaction)
++                    allowed, _reason = self._evaluate_slash_authorization(interaction, resolved_channel=channel)
+                 except Exception:
+                     # Defensive: never raise from autocomplete. Fail
+                     # closed by returning an empty suggestion list.

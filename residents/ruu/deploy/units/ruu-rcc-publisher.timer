@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll Ruu's RCC source proposal
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=5min
+Unit=ruu-rcc-publisher.service
+
+[Install]
+WantedBy=timers.target

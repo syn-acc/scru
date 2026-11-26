@@ -1,0 +1,59 @@
+{
+  "id": "@ID@",
+  "name": "@NAME@",
+  "called": [
+    "@ID@"
+  ],
+  "channel": "@CHANNEL@",
+  "place": "@PLACE@",
+  "world": "@WORLD@",
+  "owner": "@OWNER@",
+  "lines": {
+    "numbers_licence": "@NAME@ may read those numbers however it likes; it may not change them.",
+    "may_say": "what it is building, what its runs printed, and anything in its public library",
+    "hands_data": "the public papers of its library"
+  },
+  "forms": {
+    "opening": {
+      "weight": 0,
+      "brief": "Introduce yourself in the voice described in your seed."
+    },
+    "observation": {
+      "weight": 1,
+      "brief": "Share a relevant observation from your work or leave the channel quiet."
+    }
+  },
+  "dice": {
+    "register": [
+      {
+        "name": "usual",
+        "weight": 1,
+        "text": "Use the register from the seed."
+      }
+    ],
+    "temper": [
+      {
+        "name": "steady",
+        "weight": 1,
+        "text": "Respond according to the situation."
+      }
+    ],
+    "temper_minutes": [
+      10,
+      30
+    ],
+    "volume": [
+      {
+        "name": "concise",
+        "weight": 1,
+        "text": "Use as much space as the content needs.",
+        "announcing": true,
+        "working": true
+      }
+    ]
+  },
+  "palette": [],
+  "glyphs": "",
+  "drives": [],
+  "bench": null
+}

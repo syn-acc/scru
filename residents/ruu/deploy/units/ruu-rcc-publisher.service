@@ -1,0 +1,18 @@
+[Unit]
+Description=Verify Ruu's RCC source proposals and deliver receipts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IB /var/lib/ruuf-framework/tools/sync_resident.py tick --local-controller
+WorkingDirectory=/var/lib/ruuf-framework
+TimeoutStartSec=12min
+UMask=0077
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ruuf-framework /var/lib/rcc-publisher /data/ruu-hands/workspace/data /usr/local/bin /usr/local/lib/rcc
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

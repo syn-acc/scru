@@ -1,0 +1,24 @@
+[Unit]
+Description=@NAME@ frontier scan: daily digest of papers, open models and tool releases
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@ID@-resident
+Group=@ID@-resident
+StateDirectory=@ID@-resident
+Environment=RUUF_PLACE_STATE=/var/lib/@ID@-resident
+Environment=PYTHONUNBUFFERED=1
+ExecStart=@PYTHON@ @MACHINE@/frontier_scan.py --seed @SEED@
+SyslogIdentifier=@ID@-frontier-scan
+TimeoutStartSec=240
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=256M
+TasksMax=16

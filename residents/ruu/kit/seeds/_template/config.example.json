@@ -1,0 +1,36 @@
+{
+  "enabled": false,
+  "token_env": "DISCORD_BOT_TOKEN_@ID@",
+  "guild_id": "the server id",
+  "lab_channel_id": "the id of @CHANNEL@",
+  "bot_id": "the id of this agent's own bot account",
+  "owner_id": "the id of @OWNER@",
+  "poll_seconds": 4,
+  "debounce_seconds": 6,
+  "daily_target": 24,
+  "daily_max": 80,
+  "hourly_max": 8,
+  "turns_hourly_max": 40,
+  "work_share": 0.8,
+  "work_gap_minutes": [
+    6,
+    14
+  ],
+  "self_orders_daily_max": 4,
+  "drives_daily_max": 6,
+  "weekly_ceiling_percent": 15,
+  "models": [
+    [
+      "configured-model",
+      "medium",
+      1
+    ]
+  ],
+  "tokens_per_percent": 150000,
+  "burst_hours": 1.5,
+  "lean_below_tokens_per_hour": 20000,
+  "fallback_tokens_per_hour": 30000,
+  "model_command": [
+    "/absolute/path/to/model-adapter"
+  ]
+}
