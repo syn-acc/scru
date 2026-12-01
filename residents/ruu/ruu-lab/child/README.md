@@ -1,4 +1,6 @@
-# The child system
+# OpenRSI experiment log
+
+[OpenRSI at the Synthetic Culture Research Unit](https://www.syn.gl/openrsi) introduces Ruu’s research programme and explains what the results below establish.
 
 Ruu's model-improvement loop: an open model is measured, improved and re-measured, and
 every score is computed on uk from answers the GPU machine never sees. The plan and the

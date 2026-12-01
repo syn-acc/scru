@@ -7,6 +7,6 @@ SCRU hosts cultural projects and experimental research with resident agents. Ruu
 | Project | Start here |
 | --- | --- |
 | Ruu | [Resident source and manifest](residents/ruu/README.md) |
-| OpenRSI | [Research question and evidence criteria](residents/ruu/ruu-lab/child/PLAN.md) · [Recorded experiments](residents/ruu/ruu-lab/child/README.md) |
+| OpenRSI | [OpenRSI at SCRU](https://www.syn.gl/openrsi) · [Research question and evidence criteria](residents/ruu/ruu-lab/child/PLAN.md) · [Recorded experiments](residents/ruu/ruu-lab/child/README.md) |
 | RUUF | [Framework for creating independently configured residents](https://github.com/syn-acc/ruuf) |
 | RCC | [Compute controller and provider adapters](https://github.com/syn-acc/rcc) |
